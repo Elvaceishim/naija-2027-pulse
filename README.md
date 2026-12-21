@@ -20,15 +20,15 @@ It pairs **1,136+ structured public posts** from YouTube, Nairaland, and X (incl
 
 ### Evaluation Benchmark (`n = 50` stratified blind sample)
 
-| Metric | Prompt v1 | Prompt v2 (Tightened) | Change |
+| Metric | Prompt v1 (Baseline) | Prompt v3 (Few-shot + rules) | Gain |
 | --- | ---: | ---: | ---: |
-| Voter intent accuracy | 90.0% | **96.0%** | **+6.0 pts** |
-| Candidate ticket accuracy | 88.0% | **90.0%** | **+2.0 pts** |
-| Economic pain point accuracy | 76.0% | **90.0%** | **+14.0 pts** |
-| Economic direction accuracy | 78.0% | **80.0%** | **+2.0 pts** |
-| Sarcasm F1 *(precision/recall trade-off)* | 62.1% | 31.6% | −30.5 pts |
+| Voter intent accuracy | 90.0% | **96.0%** (`48/50`) | **+6.0 pts** |
+| Candidate ticket accuracy | 88.0% | **90.0%** (`45/50`) | **+2.0 pts** |
+| Economic pain point accuracy | 76.0% | **90.0%** (`45/50`) | **+14.0 pts** |
+| Economic direction accuracy | 78.0% | **84.0%** (`42/50`) | **+6.0 pts** |
+| Sarcasm F1 (`Precision / Recall`) | 62.1% (`50.0% / 81.8%`) | **75.0%** (`69.2% / 81.8%`) | **+12.9 pts** |
 
-*(Tightening literal-idiom and non-economic rules lifted pain-point accuracy by +14 pts and voter intent to 96%, while making sarcasm detection overly conservative—next iteration will restore sarcasm recall using few-shot Nigerian Pidgin examples.)*
+*(Tightening literal-idiom rules lifted pain-point accuracy by +14 pts and voter intent to 96%; adding Nigerian Pidgin/English few-shot sarcasm boundaries lifted Sarcasm Precision from 50.0% to 69.2% while preserving 81.8% recall—cutting posts with any disagreement from 26 down to 15.)*
 
 ---
 

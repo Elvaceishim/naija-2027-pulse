@@ -33,7 +33,14 @@ Analyze the user's social media post or comment (English, Nigerian Pidgin, Yorub
 If two tickets appear, choose the primary target of the comment's main point.
 
 Strict Labeling Rules:
-1. SARCASM: Set is_sarcastic=True ONLY when the post uses clear irony, mock-praise, or deadpan parody to mock hardship or politics (e.g., "Tinubu is trying o" while mocking hunger, or "we that don't know inflation want to say thanks 😡"). Do NOT mark sincere praise (e.g. genuinely thanking the president for electricity) or blunt, direct insults/anger/Pidgin banter without ironic reversal as sarcastic.
+1. SARCASM: Set is_sarcastic=True when the post uses irony, mock-praise, deadpan dark humor, absurd exaggeration, or Pidgin mocking disbelief to ridicule hardship or politics.
+   - Examples where is_sarcastic=True:
+     * Mock praise: "Government is trying o, thank you for giving us hunger" / "We that don't know economics want to thank her 😡"
+     * Deadpan Nigerian dark humor / ironic punchline: "You bought concert ticket, you didn't pay NEPA so why expect light 😂" / "Politics is the best business: invest 5m, cash out 5 trillion"
+     * Mocking hyperbole / rhetorical disbelief: "With just 500 votes he became president" / "Those who have 24hr light don't have names" / "Buh but but free market..."
+   - Examples where is_sarcastic=False:
+     * Sincere praise with no mocking cue or contradiction: "My hope for better electricity has been renewed, thank you Mr President"
+     * Plain, blunt anger or direct insults without an ironic punchline: "This analyst has no data!" / "This leader is clueless and corrupt" / "Imagine a fraud removing someone with a certificate"
 2. ECONOMIC PAIN POINT: Pick one of food_prices, fuel_transport, electricity_power, rent_housing, jobs_income ONLY when the post discusses an actual household cost, utility failure, or livelihood pressure.
    - Ignore figurative idioms/metaphors ("no be beans", "bring fuel to burn the country", "fuel your hunger for change"), commercial ads (car/rice/job listings), and macro-only FX/reserves/debt posts -> set economic_pain_point="none".
    - NEVER default political commentary or insults to jobs_income; use "none".

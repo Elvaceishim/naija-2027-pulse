@@ -336,7 +336,7 @@ def main():
         fig, ax = plt.subplots(figsize=(11, 5.2))
         fig.subplots_adjust(left=0.07, right=0.96, top=0.77, bottom=0.14)
         ax.bar(bx - bw / 2, [before[m] for m in metrics], width=bw, color=SOFT_BLUE, edgecolor=BLUE, lw=1.0, label="Prompt v1 (Baseline)")
-        ax.bar(bx + bw / 2, [after[m] for m in metrics], width=bw, color=ACCENT, label="Prompt v2 (Tightened rules)")
+        ax.bar(bx + bw / 2, [after[m] for m in metrics], width=bw, color=ACCENT, label="Prompt v3 (Few-shot + rules)")
         for i, m in enumerate(metrics):
             b_v, a_v = before[m], after[m]
             delta = a_v - b_v
