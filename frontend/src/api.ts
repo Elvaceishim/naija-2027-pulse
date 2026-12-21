@@ -105,10 +105,52 @@ export interface TicketsResponse {
   tickets: TicketPulseItem[];
 }
 
+export interface TimeseriesPoint {
+  period: string;
+  label: string;
+  all_items_index: number | null;
+  all_items_yoy_pct: number | null;
+  food_index: number | null;
+  food_yoy_pct: number | null;
+  core_index: number | null;
+  core_yoy_pct: number | null;
+}
+
+export interface PlatformStat {
+  source: string;
+  posts: number;
+  avg_sentiment: number;
+  sarcastic: number;
+  sarcasm_pct: number;
+  mobilized: number;
+  mobilization_pct: number;
+}
+
+export interface LanguageStat {
+  language: string;
+  posts: number;
+  sarcastic: number;
+  sarcasm_pct: number;
+}
+
+export interface PainSeverityStat {
+  pain_point: string;
+  count: number;
+  avg_sentiment: number;
+}
+
+export interface InsightsResponse {
+  timeseries: TimeseriesPoint[];
+  platforms: PlatformStat[];
+  languages: LanguageStat[];
+  pain_severity: PainSeverityStat[];
+}
+
 export interface DashboardPayload {
   summary: SummaryResponse;
   states: StatePulseItem[];
   tickets: TicketPulseItem[];
+  insights: InsightsResponse;
   fetchedAt: Date;
 }
 
@@ -137,24 +179,35 @@ function normalizeStateKey(name: string | null | undefined): string {
 }
 
 async function fetchStaticSnapshot(signal?: AbortSignal): Promise<DashboardPayload> {
-  const [summaryRes, statesRes, ticketsRes] = await Promise.all([
+  const [summaryRes, statesRes, ticketsRes, insightsRes] = await Promise.all([
     fetch("/data/summary.json", { signal }),
     fetch("/data/states.json", { signal }),
     fetch("/data/tickets.json", { signal }),
+    fetch("/data/insights.json", { signal }),
   ]);
 
-  if (!summaryRes.ok || !statesRes.ok || !ticketsRes.ok) {
+  if (!summaryRes.ok || !statesRes.ok || !ticketsRes.ok || !insightsRes.ok) {
     throw new Error("Could not load bundled dashboard snapshot from /data/*.json.");
   }
 
-  const [summary, statesData, ticketsData]: [SummaryResponse, StatesResponse, TicketsResponse] =
-    await Promise.all([summaryRes.json(), statesRes.json(), ticketsRes.json()]);
+  const [summary, statesData, ticketsData, insights]: [
+    SummaryResponse,
+    StatesResponse,
+    TicketsResponse,
+    InsightsResponse,
+  ] = await Promise.all([
+    summaryRes.json(),
+    statesRes.json(),
+    ticketsRes.json(),
+    insightsRes.json(),
+  ]);
 
   usingStaticSnapshot = true;
   return {
     summary,
     states: statesData.states ?? [],
     tickets: ticketsData.tickets ?? [],
+    insights,
     fetchedAt: new Date(),
   };
 }
@@ -217,26 +270,37 @@ export async function fetchDashboardData(signal?: AbortSignal): Promise<Dashboar
   }
 
   try {
-    const [summaryRes, statesRes, ticketsRes] = await Promise.all([
+    const [summaryRes, statesRes, ticketsRes, insightsRes] = await Promise.all([
       fetch(`${API_BASE}/summary`, { signal }),
       fetch(`${API_BASE}/states`, { signal }),
       fetch(`${API_BASE}/tickets`, { signal }),
+      fetch(`${API_BASE}/insights`, { signal }),
     ]);
 
-    if (!summaryRes.ok || !statesRes.ok || !ticketsRes.ok) {
+    if (!summaryRes.ok || !statesRes.ok || !ticketsRes.ok || !insightsRes.ok) {
       throw new Error(
-        `API returned status ${summaryRes.status}/${statesRes.status}/${ticketsRes.status}`
+        `API returned status ${summaryRes.status}/${statesRes.status}/${ticketsRes.status}/${insightsRes.status}`
       );
     }
 
-    const [summary, statesData, ticketsData]: [SummaryResponse, StatesResponse, TicketsResponse] =
-      await Promise.all([summaryRes.json(), statesRes.json(), ticketsRes.json()]);
+    const [summary, statesData, ticketsData, insights]: [
+      SummaryResponse,
+      StatesResponse,
+      TicketsResponse,
+      InsightsResponse,
+    ] = await Promise.all([
+      summaryRes.json(),
+      statesRes.json(),
+      ticketsRes.json(),
+      insightsRes.json(),
+    ]);
 
     usingStaticSnapshot = false;
     return {
       summary,
       states: statesData.states ?? [],
       tickets: ticketsData.tickets ?? [],
+      insights,
       fetchedAt: new Date(),
     };
   } catch (err) {

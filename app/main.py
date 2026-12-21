@@ -28,6 +28,7 @@ engine = create_engine("sqlite:///pulse.db")
 SessionLocal = sessionmaker(bind=engine)
 
 NBS_CSV_PATH = Path("data/nbs_nov_2026.csv")
+NBS_TS_PATH = Path("data/nbs_timeseries_2023_2026.csv")
 
 STATE_ALIASES = {
     "abuja": "fct",
@@ -114,6 +115,31 @@ def load_nbs_data() -> dict[str, dict]:
 
 
 NBS_DATA = load_nbs_data()
+
+
+def load_nbs_timeseries() -> list[dict]:
+    rows: list[dict] = []
+    if not NBS_TS_PATH.exists():
+        return rows
+    with NBS_TS_PATH.open("r", encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            def opt_float(k: str):
+                val = (r.get(k) or "").strip()
+                return float(val) if val != "" else None
+            rows.append({
+                "period": r["period"],
+                "label": r["label"],
+                "all_items_index": opt_float("all_items_index"),
+                "all_items_yoy_pct": opt_float("all_items_yoy_pct"),
+                "food_index": opt_float("food_index"),
+                "food_yoy_pct": opt_float("food_yoy_pct"),
+                "core_index": opt_float("core_index"),
+                "core_yoy_pct": opt_float("core_yoy_pct"),
+            })
+    return rows
+
+
+NBS_TIMESERIES = load_nbs_timeseries()
 
 
 @app.get("/health")
@@ -301,77 +327,66 @@ def get_sample_posts(
     return {"total_matching": len(matched), "posts": matched[:limit]}
 
 
-
-@app.get("/posts")
-def get_sample_posts(
-    state: str | None = Query(default=None),
-    pain_point: str | None = Query(default=None),
-    voter_intent: str | None = Query(default=None),
-    sarcastic_only: bool = Query(default=False),
-    limit: int = Query(default=12, ge=1, le=40),
-):
-    """Returns real analyzed public posts with filters for state, pain point, intent, or sarcasm."""
+@app.get("/insights")
+def get_insights():
+    """Returns 4-year NBS basket timeseries, platform personality, language sarcasm, and pain severity."""
     db = SessionLocal()
     try:
         rows = (
             db.query(RawPost, PostExtractionRecord)
             .join(PostExtractionRecord, RawPost.id == PostExtractionRecord.raw_post_id)
-            .order_by(RawPost.id.desc())
             .all()
         )
     finally:
         db.close()
 
-    target_state = normalize_state(state) if state else None
-    matched = []
+    by_source = defaultdict(list)
+    by_lang = defaultdict(list)
+    by_pain = defaultdict(list)
+
     for raw, ext in rows:
-        ext_state = normalize_state(ext.inferred_state)
-        if target_state and ext_state != target_state:
-            continue
-        if pain_point and ext.economic_pain_point != pain_point:
-            continue
-        if voter_intent and ext.voter_intent != voter_intent:
-            continue
-        if sarcastic_only and not ext.is_sarcastic:
-            continue
+        by_source[raw.source or "other"].append(ext)
+        by_lang[ext.language or "english"].append(ext)
+        if ext.economic_pain_point and ext.economic_pain_point != "none":
+            by_pain[ext.economic_pain_point].append(ext)
 
-        # Clean up leading Nairaland thread prefix slightly for readable display while preserving full context
-        clean_text = (raw.text or "").replace("\n", " ").strip()
-        if len(clean_text) < 25:
-            continue
-
-        matched.append({
-            "id": raw.id,
-            "source": raw.source,
-            "text": clean_text[:360] + ("…" if len(clean_text) > 360 else ""),
-            "language": ext.language,
-            "is_sarcastic": ext.is_sarcastic,
-            "economic_pain_point": ext.economic_pain_point,
-            "mentioned_ticket": ext.mentioned_ticket,
-            "sentiment_toward_economy": ext.sentiment_toward_economy,
-            "voter_intent": ext.voter_intent,
-            "inferred_state": (
-                "FCT"
-                if ext_state == "fct"
-                else (
-                    NBS_DATA[ext_state]["state"]
-                    if ext_state in NBS_DATA and ext_state != "national"
-                    else None
-                )
-            ),
-            "reasoning": ext.reasoning,
+    platforms = []
+    for src, items in sorted(by_source.items(), key=lambda kv: -len(kv[1])):
+        econ = [i.sentiment_toward_economy for i in items if i.sentiment_toward_economy != 0.0]
+        sarc = sum(1 for i in items if i.is_sarcastic)
+        mob = sum(1 for i in items if i.voter_intent == "mobilized")
+        platforms.append({
+            "source": src,
+            "posts": len(items),
+            "avg_sentiment": round(sum(econ) / len(econ), 3) if econ else 0.0,
+            "sarcastic": sarc,
+            "sarcasm_pct": round((sarc / len(items)) * 100, 1) if items else 0.0,
+            "mobilized": mob,
+            "mobilization_pct": round((mob / len(items)) * 100, 1) if items else 0.0,
         })
 
-    # Prioritize posts with rich economic/civic signal (non-zero sentiment or explicit intent/sarcasm)
-    matched.sort(
-        key=lambda p: (
-            1 if p["is_sarcastic"] else 0,
-            1 if p["sentiment_toward_economy"] != 0.0 else 0,
-            1 if p["economic_pain_point"] != "none" else 0,
-            1 if p["voter_intent"] != "unstated" else 0,
-            p["id"],
-        ),
-        reverse=True,
-    )
+    languages = []
+    for lang, items in sorted(by_lang.items(), key=lambda kv: -len(kv[1])):
+        sarc = sum(1 for i in items if i.is_sarcastic)
+        languages.append({
+            "language": lang,
+            "posts": len(items),
+            "sarcastic": sarc,
+            "sarcasm_pct": round((sarc / len(items)) * 100, 1) if items else 0.0,
+        })
 
-    return {"total_matching": len(matched), "posts": matched[:limit]}
+    pain_severity = []
+    for pain, items in sorted(by_pain.items(), key=lambda kv: -len(kv[1])):
+        econ = [i.sentiment_toward_economy for i in items if i.sentiment_toward_economy != 0.0]
+        pain_severity.append({
+            "pain_point": pain,
+            "count": len(items),
+            "avg_sentiment": round(sum(econ) / len(econ), 3) if econ else 0.0,
+        })
+
+    return {
+        "timeseries": NBS_TIMESERIES,
+        "platforms": platforms,
+        "languages": languages,
+        "pain_severity": pain_severity,
+    }

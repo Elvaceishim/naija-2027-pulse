@@ -1,18 +1,43 @@
 # Naija 2027 Pulse
 
+**Live Dashboard:** https://naijapulse2027.netlify.app
+
 **Naija 2027 Pulse** is a civic and economic intelligence platform examining how lived economic hardship across Nigeria shapes voter mood ahead of the **January 16, 2027 presidential election**.
 
-It pairs **1,106+ structured public posts** from YouTube, Nairaland, and X (including English, Nigerian Pidgin, Hausa, Yoruba, Igbo, and Nigerian sarcasm) with official **National Bureau of Statistics (NBS) November 2026 Consumer Price Index** data across all **36 states + FCT**.
+It pairs **1,136+ structured public posts** from YouTube, Nairaland, and X (including English, Nigerian Pidgin, Hausa, Yoruba, Igbo, and Nigerian sarcasm) with official **National Bureau of Statistics (NBS) November 2026 Consumer Price Index** data across **all 36 states + FCT (37 / 37 states with live voices)**.
+
+---
+
+## Key Visual Findings
+
+![Why 13.9% inflation still feels heavy in Nigeria](charts/01_four_year_basket.png)
+
+![Pain points volume vs. emotional severity](charts/02_pain_volume_vs_severity.png)
+
+![Platform personalities and Nigerian Pidgin sarcasm](charts/03_platform_and_pidgin_sarcasm.png)
+
+![Prompt engineering impact on 50-post blind benchmark](charts/06_eval_before_after.png)
+
+### Evaluation Benchmark (`n = 50` stratified blind sample)
+
+| Metric | Prompt v1 | Prompt v2 (Tightened) | Change |
+| --- | ---: | ---: | ---: |
+| Voter intent accuracy | 90.0% | **96.0%** | **+6.0 pts** |
+| Candidate ticket accuracy | 88.0% | **90.0%** | **+2.0 pts** |
+| Economic pain point accuracy | 76.0% | **90.0%** | **+14.0 pts** |
+| Economic direction accuracy | 78.0% | **80.0%** | **+2.0 pts** |
+| Sarcasm F1 *(precision/recall trade-off)* | 62.1% | 31.6% | −30.5 pts |
+
+*(Tightening literal-idiom and non-economic rules lifted pain-point accuracy by +14 pts and voter intent to 96%, while making sarcasm detection overly conservative—next iteration will restore sarcasm recall using few-shot Nigerian Pidgin examples.)*
 
 ---
 
 ## Key Finding: The Reality Gap
 
-- **Official headline inflation cooled to 13.92% YoY** (17.94% food YoY; +3.92% single-month energy jump), yet everyday economic sentiment across **1,106 analyzed posts** sits at **−0.552** (*“Feels hard”*).
-- **A ₦10,000 food basket from 2024 now costs ₦15,131 nationwide** (Base `2024 = 100`)—reaching **₦16,508** in Adamawa (`28.72%` food YoY, `+11.58%` MoM, sentiment `−0.807`), while Lagos (`22.27%` food YoY, `−6.64%` MoM) still registers strong strain as energy rose `+2.0%` MoM.
-- **Hardship is driving mobilization, not apathy:** explicit mobilization outpaces apathy **7.1 to 1** (`164` mobilized vs. `23` apathetic).
-- **Top everyday pressures:** Power & NEPA, Food prices, Fuel & transport fares, and Jobs & low pay lead named household complaints.
-- **Multilingual & sarcasm-aware extraction:** `75` sarcastic posts (such as ironic Pidgin praise mocking hardship) are flagged and scored on their true economic meaning.
+- **Official headline inflation cooled to 13.92% YoY** (17.94% food YoY; +3.92% single-month energy jump), yet everyday economic sentiment across **1,136 analyzed posts** remains strongly negative (*“Feels hard”*).
+- **A ₦10,000 food basket from 2024 climbed from ₦6,286 (Jan 2023) to ₦15,131 (Nov 2026)** nationwide—reaching **₦16,508** in Adamawa (`28.72%` food YoY, `+11.58%` MoM, sentiment `−0.807`), while Lagos (`22.27%` food YoY, `−6.64%` MoM) still registers strong strain as energy rose `+2.0%` MoM.
+- **Hardship is driving mobilization, not apathy:** explicit mobilization outpaces apathy by over **7 to 1**.
+- **All 37 Nigerian states + FCT (37 / 37)** now have live social posts alongside complete NBS November 2026 CPI figures.
 
 ---
 

@@ -27,6 +27,7 @@ def export_snapshot() -> None:
     summary = client.get("/summary").json()
     states = client.get("/states").json()
     tickets = client.get("/tickets").json()
+    insights = client.get("/insights").json()
     # Export a rich sample pool (up to 400 prioritized posts) for instant client-side filtering
     posts_resp = client.get("/posts?limit=40")
     assert posts_resp.status_code == 200
@@ -88,6 +89,7 @@ def export_snapshot() -> None:
         "summary.json": summary,
         "states.json": states,
         "tickets.json": tickets,
+        "insights.json": insights,
         "posts.json": {"total_matching": len(all_posts), "posts": all_posts},
     }
 

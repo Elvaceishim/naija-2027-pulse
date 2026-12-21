@@ -3,7 +3,13 @@ import { motion, useReducedMotion, useScroll } from "motion/react";
 import { RefreshCw } from "lucide-react";
 import { SPRING_CRITICALLY_DAMPED } from "../physics";
 
-export type SectionId = "reality-gap" | "states" | "tickets" | "pain-points" | "voices";
+export type SectionId =
+  | "reality-gap"
+  | "trends"
+  | "states"
+  | "tickets"
+  | "pain-points"
+  | "voices";
 
 interface TopNavProps {
   activeSection: SectionId;
@@ -15,6 +21,7 @@ interface TopNavProps {
 
 const NAV_ITEMS: { id: SectionId; label: string }[] = [
   { id: "reality-gap", label: "Big picture" },
+  { id: "trends", label: "4-year trend" },
   { id: "states", label: "Your state" },
   { id: "tickets", label: "Candidates" },
   { id: "pain-points", label: "What hurts most" },

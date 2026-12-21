@@ -9,6 +9,7 @@ import {
 } from "./api";
 import { TopNav, type SectionId } from "./components/TopNav";
 import { RealityGapHero } from "./components/RealityGapHero";
+import { InsightsSection } from "./components/InsightsSection";
 import { StateRealitySection } from "./components/StateRealitySection";
 import { StateInspectorSheet } from "./components/StateInspectorSheet";
 import { TicketsAndPainSection } from "./components/TicketsAndPainSection";
@@ -16,6 +17,7 @@ import { VoicesSection } from "./components/VoicesSection";
 
 const SECTION_IDS: SectionId[] = [
   "reality-gap",
+  "trends",
   "states",
   "tickets",
   "pain-points",
@@ -206,6 +208,8 @@ export default function App() {
                 nationalState={nationalState}
                 onInspectState={setSelectedState}
               />
+
+              <InsightsSection insights={data.insights} />
 
               <StateRealitySection
                 states={data.states}
