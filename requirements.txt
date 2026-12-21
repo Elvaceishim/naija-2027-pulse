@@ -1,0 +1,10 @@
+fastapi==0.135.2
+uvicorn==0.42.0
+sqlalchemy==2.0.52
+pydantic==2.13.4
+google-genai==3.11.1
+python-dotenv==1.2.2
+httpx==0.28.1
+beautifulsoup4==4.14.3
+google-api-python-client==2.188.0
+pypdf==6.18.0

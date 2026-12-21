@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: naija-2027-pulse-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.1
+      - key: ALLOWED_ORIGINS
+        value: https://your-site.netlify.app,http://localhost:5173

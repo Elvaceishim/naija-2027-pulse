@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+:root {
+  /* Semantic Cool Editorial Palette — every pair verified >= 4.5:1 WCAG AA */
+  --bg: #F4F7F9;
+  --surface: #FFFFFF;
+  --surface-muted: #E9EFF4;
+  --surface-glass: rgba(244, 247, 249, 0.78);
+  --surface-sheet: rgba(255, 255, 255, 0.88);
+  --scrim: rgba(15, 27, 38, 0.28);
+
+  --text: #0F1B26;
+  --text-muted: #445668;
+  --line: #CBD6E1;
+  --line-subtle: #DCE4EC;
+
+  /* Restrained Civic Forest Green — used only for primary focal action & active state */
+  --accent: #0B6E4F;
+  --accent-hover: #08573E;
+  --accent-soft: #DCEFE7;
+
+  /* Analytical Signal Colours — cool crimson for strain, deep cobalt for benchmark */
+  --danger: #B91C3C;
+  --danger-soft: #FCE8ED;
+  --signal-blue: #1D4E89;
+  --signal-blue-soft: #E6EFF8;
+
+  /* Architectural Radius Scale (concentric inner = outer - padding) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* Typography */
+  --font-display: "Newsreader Variable", "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Optical Typography Hierarchy */
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.type-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(2.125rem, 4.4vw, 3.625rem);
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.type-h2 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(1.5rem, 2.5vw, 2.125rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.type-h3 {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.type-lead {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  max-width: 64ch;
+  text-wrap: pretty;
+}
+
+.type-body {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.type-caption {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: 0.008em;
+  color: var(--text-muted);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rule 3: Creative in-text editorial highlight tied to the Reality Gap ledger concept */
+.reality-mark {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--text);
+  padding: 0 0.14em;
+  border-radius: 3px;
+  box-shadow: inset 0 -0.26em 0 var(--accent-soft);
+}
+
+.reality-mark-strain {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--danger);
+  padding: 0 0.14em;
+  border-radius: 3px;
+  box-shadow: inset 0 -0.24em 0 var(--danger-soft);
+}
+
+/* Apple Design §1: Instant pointer-down response (never wait for click release) */
+.pressable {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 100ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.pressable:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Apple Design §12: Translucent floating materials with vibrancy */
+.glass-bar {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.glass-sheet {
+  background-color: var(--surface-sheet);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    -12px 0 36px rgba(15, 27, 38, 0.12),
+    -1px 0 0 rgba(255, 255, 255, 0.75) inset;
+}
+
+@media (max-width: 767px) {
+  .glass-sheet {
+    box-shadow:
+      0 -12px 36px rgba(15, 27, 38, 0.16),
+      0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  }
+}
+
+.ledger-card {
+  background-color: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(15, 27, 38, 0.05), 0 0 0 1px var(--line-subtle);
+}
+
+.ledger-well {
+  background-color: var(--surface-muted);
+  border-radius: var(--radius-md);
+}
+
+/* Apple Design §14: Accessibility media queries */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-bar {
+    background-color: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  .glass-sheet {
+    background-color: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --text-muted: #243444;
+    --line: #7B8E9F;
+    --line-subtle: #99AAB9;
+  }
+
+  .glass-bar,
+  .glass-sheet {
+    background-color: var(--surface);
+    backdrop-filter: none;
+    border: 1px solid var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .pressable,
+  .pressable:active {
+    transform: none !important;
+    transition: background-color 150ms ease, color 150ms ease !important;
+  }
+}
