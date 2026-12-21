@@ -85,12 +85,45 @@ def export_snapshot() -> None:
         reverse=True,
     )
 
+    # Keep a compact, mobile-friendly static pool (~180-220 posts) while guaranteeing:
+    # - up to 4 top posts for every state (all 37 states + National)
+    # - up to 12 top posts for every VoicesSection filter (all, sarcasm, each pain point, mobilized)
+    selected_ids: set[int] = set()
+    state_counts: dict[str, int] = {}
+    filter_counts: dict[str, int] = {}
+
+    def include_if_needed(post: dict) -> bool:
+        st_key = post["inferred_state"] or "National"
+        if state_counts.get(st_key, 0) < 4:
+            state_counts[st_key] = state_counts.get(st_key, 0) + 1
+            return True
+        if post["is_sarcastic"] and filter_counts.get("sarcastic", 0) < 12:
+            filter_counts["sarcastic"] = filter_counts.get("sarcastic", 0) + 1
+            return True
+        pain = post["economic_pain_point"]
+        if pain != "none" and filter_counts.get(f"pain:{pain}", 0) < 12:
+            filter_counts[f"pain:{pain}"] = filter_counts.get(f"pain:{pain}", 0) + 1
+            return True
+        if post["voter_intent"] == "mobilized" and filter_counts.get("mobilized", 0) < 12:
+            filter_counts["mobilized"] = filter_counts.get("mobilized", 0) + 1
+            return True
+        if filter_counts.get("all", 0) < 16:
+            filter_counts["all"] = filter_counts.get("all", 0) + 1
+            return True
+        return False
+
+    compact_posts = []
+    for post in all_posts:
+        if post["id"] not in selected_ids and include_if_needed(post):
+            selected_ids.add(post["id"])
+            compact_posts.append(post)
+
     payloads = {
         "summary.json": summary,
         "states.json": states,
         "tickets.json": tickets,
         "insights.json": insights,
-        "posts.json": {"total_matching": len(all_posts), "posts": all_posts},
+        "posts.json": {"total_matching": len(all_posts), "posts": compact_posts},
     }
 
     for fname, data in payloads.items():
